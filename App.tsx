@@ -1,3 +1,4 @@
+import {usePusherNotifications} from './src/realtime/usePusherNotifications';
 import React, {useEffect, useRef, useState} from 'react';
 import {Alert, BackHandler, StatusBar, StyleSheet, useColorScheme, View} from 'react-native';
 import {initialWindowMetrics, SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
@@ -44,6 +45,7 @@ export default function App() {
 function InstructorApp() {
   const [page, setPage] = useState<Page>('Login');
   const [user, setUser] = useState<User | undefined>();
+  usePusherNotifications(user?.id);
   const [course, setCourse] = useState<InstructorCourse | undefined>();
   const [thread, setThread] = useState<Thread>({id: '', name: '', initials: '', last: '', time: '', unread: false});
   const [draftTitle, setDraftTitle] = useState('Data analysis in Excel');

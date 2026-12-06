@@ -1,6 +1,7 @@
+import {useNotificationFeed} from '../../realtime/useNotificationFeed';
 import React, {useCallback, useEffect, useState} from 'react';
 import {ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View} from 'react-native';
-import {instructorApi, type CertTemplate, type CourseRow, type NotificationRow, type PrefRow, type ProfileData, type Reply, type SecurityData, type Thread} from '../../api/endpoints';
+import {instructorApi, type CertTemplate, type CourseRow, type PrefRow, type ProfileData, type Reply, type SecurityData, type Thread} from '../../api/endpoints';
 import {Icon} from '../../components/Icon';
 import {colors, radius, spacing, type, fonts} from '../../theme/tokens';
 import {Avatar, Field, Footer, IconBadge, Reveal, Row, StackHeader, font} from './shared';
@@ -19,18 +20,12 @@ const initialsOf = (n: string) => n.split(' ').map(w => w[0]).slice(0, 2).join('
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
 
 export function NotificationsScreen({onBack}: {onBack: () => void}) {
-  const {data, error, reload} = useApi(() => instructorApi.notifications());
-  const [all, setAll] = useState(false);
-  const markAll = async () => { try { await instructorApi.readAll(); setAll(true); } catch (e) { Alert.alert('Could not update', e instanceof Error ? e.message : 'Try again.'); } };
-  const rows: NotificationRow[] = data?.data ?? [];
-  return <View style={styles.screen}>
-    <StackHeader title="Notifications" onBack={onBack} right={rows.some(n => !n.read) && !all ? <Pressable onPress={markAll} hitSlop={10} accessibilityRole="button"><Text style={[font, styles.link]}>Read all</Text></Pressable> : undefined} />
-    <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-      {!data && <State error={error} reload={reload} />}
-      {data && rows.length === 0 && <Text style={[font, styles.note]}>You are all caught up.</Text>}
-      {rows.map((n, i) => <Row key={n.id} order={i} leading={<IconBadge name="bell" />} title={n.title} meta={`${n.body ? `${n.body} · ` : ''}${when(n.createdAt)}`} trailing={!n.read && !all ? <View style={styles.dot} /> : undefined} />)}
-    </ScrollView>
-  </View>;
+  const feed=useNotificationFeed();
+  return <View style={styles.screen}><StackHeader title="Notifications" onBack={onBack} right={feed.items.some(n=>!n.read)?<Pressable onPress={()=>feed.mark()} disabled={feed.busy} accessibilityRole="button"><Text style={[font,styles.link]}>Read all</Text></Pressable>:undefined}/><ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+  {feed.loading&&<ActivityIndicator color={colors.blue700}/>}{!!feed.error&&<State error={feed.error} reload={feed.reload}/>}
+  {!feed.loading&&!feed.error&&!feed.items.length&&<Text style={[font,styles.note]}>You are all caught up.</Text>}
+  {feed.items.map((n,i)=><View key={n.id}><Row order={i} leading={<IconBadge name="bell"/>} title={n.title} meta={`${n.body??''} · ${when(n.createdAt)}`} trailing={!n.read?<View style={styles.dot}/>:undefined}/>{!n.read&&<Pressable disabled={feed.busy} onPress={()=>feed.mark(n.id)} accessibilityRole="button"><Text style={[font,styles.link]}>Mark read</Text></Pressable>}</View>)}
+  {feed.hasMore&&<Pressable disabled={feed.moreBusy} onPress={feed.more} accessibilityRole="button"><Text style={[font,styles.link]}>Load more notifications</Text></Pressable>}</ScrollView></View>;
 }
 
 export function ProfileScreen({onBack, onEdit, onSettings}: {onBack: () => void; onEdit: () => void; onSettings: () => void}) {
