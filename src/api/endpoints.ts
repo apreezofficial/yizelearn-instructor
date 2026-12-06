@@ -142,7 +142,7 @@ export const instructorApi = {
   announce: (courseId: string, title: string, body: string) => request<{id: string; recipientCount: number | null}>('/instructor/announcements', {method: 'POST', idempotent: true, body: {courseId, title, body}}),
   liveSessions: () => request<Page<LiveRow>>('/instructor/live-sessions?limit=50'),
   scheduleLive: (v: {title: string; startsAt: string; durationMin: number; capacity: number; courseId?: string | null}) => request<LiveRow>('/instructor/live-sessions', {method: 'POST', idempotent: true, body: {kind: 'general', provider: 'zoom', recordingEnabled: false, description: null, minAttendees: null, courseId: null, ...v}}),
-  liveJoinLink: (id: string) => request<{url?: string; joinUrl?: string}>(`/instructor/live-sessions/${id}/join-link`),
+  liveJoinLink: (id: string) => request<{shareUrl: string; role: 'viewer' | 'moderator'}>(`/instructor/live-sessions/${id}/join-link`),
   setup: (courseId: string) => request<SetupData>(`/instructor/courses/${courseId}/setup`),
   checklist: (courseId: string) => request<Checklist>(`/instructor/courses/${courseId}/publish-checklist`),
   pricing: (courseId: string) => request<PricingData>(`/instructor/courses/${courseId}/pricing`),

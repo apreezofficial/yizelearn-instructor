@@ -90,7 +90,7 @@ export function LiveSessionsScreen({onBack}: {onBack: () => void}) {
     finally { setBusy(false); }
   };
   const share = async (s: LiveRow) => {
-    try { const l = await instructorApi.liveJoinLink(s.id); const url = l.url ?? l.joinUrl; if (url) await Share.share({message: `${s.title}: ${url}`}); else Alert.alert(s.title, when(s.startsAt)); }
+    try { const l = await instructorApi.liveJoinLink(s.id); if (!l.shareUrl) throw new Error('A shareable class link is not available right now.'); await Share.share({message: `${s.title}: ${l.shareUrl}`}); }
     catch (e) { Alert.alert(s.title, e instanceof Error ? e.message : when(s.startsAt)); }
   };
   const upcoming = (sessions ?? []).filter(s => s.status !== 'cancelled' && new Date(s.startsAt).getTime() > Date.now() - 3600000);
