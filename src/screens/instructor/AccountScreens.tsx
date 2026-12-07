@@ -2,6 +2,7 @@ import {useNotificationFeed} from '../../realtime/useNotificationFeed';
 import React, {useCallback, useEffect, useState} from 'react';
 import {ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View} from 'react-native';
 import {instructorApi, type CertTemplate, type CourseRow, type PrefRow, type ProfileData, type Reply, type SecurityData, type Thread} from '../../api/endpoints';
+import {CertificateTemplate} from '../../components/CertificateTemplate';
 import {Icon} from '../../components/Icon';
 import {colors, radius, spacing, type, fonts} from '../../theme/tokens';
 import {Avatar, Field, Footer, IconBadge, Reveal, Row, StackHeader, font} from './shared';
@@ -176,7 +177,8 @@ export function StudentDetailScreen({learnerId, courseId, onBack, onMessage}: {l
   </View>;
 }
 
-const certStyles: CertTemplate['style'][] = ['classic', 'modern', 'minimal'];
+// Preserve the service's existing style keys: classic = supplied gold, modern = supplied yellow.
+const certStyles: {key: CertTemplate['style']; label: string}[] = [{key: 'classic', label: 'Gold ribbon'}, {key: 'modern', label: 'Yellow ribbon'}];
 export function CertificateScreen({onBack, onSave}: {onBack: () => void; onSave: () => void}) {
   const courses = useApi(() => instructorApi.courses());
   const [courseId, setCourseId] = useState('');
@@ -187,7 +189,7 @@ export function CertificateScreen({onBack, onSave}: {onBack: () => void; onSave:
   const [name, setName] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (!id) return; setTpl(null); setStyle(null); setName(null); setRole(null); instructorApi.certificate(id).then(setTpl, () => setTpl({style: 'classic', signerName: null, signerTitle: null})); }, [id]);
+  useEffect(() => { if (!id) return; setTpl(null); setStyle(null); setName(null); setRole(null); instructorApi.certificate(id).then(t => setTpl({...t, style: t.style === 'modern' ? 'modern' : 'classic'}), () => setTpl({style: 'classic', signerName: null, signerTitle: null})); }, [id]);
   const save = async () => {
     setBusy(true);
     try { await instructorApi.saveCertificate(id, {style: style ?? tpl?.style ?? 'classic', signerName: (name ?? tpl?.signerName ?? '').trim() || null, signerTitle: (role ?? tpl?.signerTitle ?? '').trim() || null}); onSave(); }
@@ -202,7 +204,8 @@ export function CertificateScreen({onBack, onSave}: {onBack: () => void; onSave:
       {list.length > 0 && <><Text style={[font, styles.label, styles.gap]}>Course</Text><View style={styles.chips}>{list.map(c => <Pressable key={c.id} onPress={() => setCourseId(c.id)} style={[styles.chip, id === c.id && styles.chipOn]} accessibilityRole="button"><Text style={[font, styles.chipText, id === c.id && styles.chipTextOn]}>{c.title}</Text></Pressable>)}</View></>}
       {tpl && <>
         <Text style={[font, styles.label, styles.gap]}>Style</Text>
-        <View style={styles.chips}>{certStyles.map(c => <Pressable key={c} onPress={() => setStyle(c)} style={[styles.chip, (style ?? tpl.style) === c && styles.chipOn]} accessibilityRole="button"><Text style={[font, styles.chipText, (style ?? tpl.style) === c && styles.chipTextOn]}>{c[0].toUpperCase() + c.slice(1)}</Text></Pressable>)}</View>
+        <View style={styles.chips}>{certStyles.map(c => <Pressable key={c.key} onPress={() => setStyle(c.key)} style={[styles.chip, (style ?? tpl.style) === c.key && styles.chipOn]} accessibilityRole="radio" accessibilityState={{checked: (style ?? tpl.style) === c.key}}><Text style={[font, styles.chipText, (style ?? tpl.style) === c.key && styles.chipTextOn]}>{c.label}</Text></Pressable>)}</View>
+        <CertificateTemplate design={(style ?? tpl.style) === 'modern' ? 'yellow' : 'gold'} learnerName="Temi Opeoluwa Adebayo" course={list.find(c => c.id === id)?.title || 'Web design'} signerName={name ?? tpl.signerName ?? ''} signerTitle={role ?? tpl.signerTitle ?? ''} />
         <Field label="Signer name" value={name ?? tpl.signerName ?? ''} onChangeText={setName} />
         <Field label="Signer title" value={role ?? tpl.signerTitle ?? ''} onChangeText={setRole} />
       </>}

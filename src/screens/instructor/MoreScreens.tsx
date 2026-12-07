@@ -22,16 +22,12 @@ const links: {key: MoreLink; title: string; meta: string; icon: IconName}[] = [
 const chevron = <Icon name="next" size={20} color={colors.ink} />;
 
 export function MoreScreen({onOpen, onNotifications, onLogout}: {onOpen: (link: MoreLink) => void; onNotifications: () => void; onLogout: () => void}) {
-  const confirm = () => Alert.alert('Log out?', 'You will need a new code to log back in.', [
-    {text: 'Cancel', style: 'cancel'},
-    {text: 'Log out', style: 'destructive', onPress: onLogout},
-  ]);
   return <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
     <TabHeader title="More" onBell={onNotifications} />
     <View style={styles.body}>
       {links.map((l, i) => <Row key={l.key} order={i} leading={<IconBadge name={l.icon} />} title={l.title} meta={l.meta} trailing={chevron} onPress={() => onOpen(l.key)} />)}
       <Reveal order={links.length + 1}>
-        <Pressable onPress={confirm} style={({pressed}) => [styles.logout, pressed && styles.pressed]} accessibilityRole="button">
+        <Pressable onPress={onLogout} style={({pressed}) => [styles.logout, pressed && styles.pressed]} accessibilityRole="button">
           <Icon name="logout" size={20} color={colors.danger} />
           <Text style={[font, styles.logoutText]}>Log out</Text>
         </Pressable>

@@ -98,7 +98,10 @@ function InstructorApp() {
     else if (link === 'Profile') nav('Profile');
     else if (link === 'Help') nav('Help');
   };
-  const logout = () => { authApi.logout().finally(() => { setUser(undefined); history.current = []; setPage('Login'); }); };
+  const logout = () => Alert.alert('Ready to log out?', 'Your saved courses and work will be here when you return. You’ll need to sign in again.', [
+    {text: 'Stay logged in', style: 'cancel'},
+    {text: 'Log out', style: 'destructive', onPress: () => { authApi.logout().finally(() => { setUser(undefined); history.current = []; setPage('Login'); }); }},
+  ], {cancelable: true});
   const onPick = (type: LessonType) => {
     if (type === 'Quiz') nav('Quiz');
     else if (type === 'Assignment') nav('Assessment');
