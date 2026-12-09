@@ -1,3 +1,4 @@
+import {PasteCode} from '../../components/PasteCode';
 import React, {useState} from 'react';
 import {BrandMark} from '../../components/BrandLogo';
 import {ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextInputProps, View} from 'react-native';
@@ -68,11 +69,12 @@ export function LoginScreen({onBack, onSignUp, onSignedIn}: LoginProps) {
     <Text style={[font, styles.subtitle]}>{challenge ? 'Open your authenticator app and enter the 6-digit code.' : 'Log in to manage your courses and students'}</Text>
 
     {!challenge && <>
-      <Field label="Email" value={email} onChangeText={setEmail} placeholder="name@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
+      <Field label="Email" value={email} onChangeText={setEmail} placeholder="ap@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
       <Field label="Password" value={password} onChangeText={setPassword} placeholder="Your password" secureTextEntry autoComplete="password" textContentType="password" />
       <Pressable onPress={forgot} hitSlop={8} accessibilityRole="button"><Text style={[font, styles.forgot]}>Forgot password?</Text></Pressable>
     </>}
     {challenge && <Field label="Code" value={code} onChangeText={v => setCode(v.replace(/\D/g, '').slice(0, 6))} placeholder="123456" keyboardType="number-pad" textContentType="oneTimeCode" />}
+    {challenge && <PasteCode disabled={busy} onPaste={setCode}/>}
     {!!error && <Text style={[font, styles.error]}>{error}</Text>}
     <Primary label={challenge ? 'Verify' : 'Log in'} disabled={!ready} busy={busy} onPress={submit} />
 
