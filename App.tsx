@@ -1,3 +1,4 @@
+import {useFirebaseNotifications} from './src/realtime/useFirebaseNotifications';
 import {usePusherNotifications} from './src/realtime/usePusherNotifications';
 import React, {useEffect, useRef, useState} from 'react';
 import {Alert, BackHandler, StatusBar, StyleSheet, useColorScheme, View} from 'react-native';
@@ -62,6 +63,7 @@ function InstructorApp() {
     setPage(p);
   };
 
+  useFirebaseNotifications(user?.id, () => nav('Notifications'));
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       const prev = history.current.pop();

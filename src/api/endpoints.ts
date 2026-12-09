@@ -1,3 +1,4 @@
+import {disconnectPush} from '../realtime/useFirebaseNotifications';
 import {ApiError, request} from './client';
 import {session} from './session';
 import {toUser} from './mappers';
@@ -20,6 +21,7 @@ export const authApi = {
   forgotPassword: (email: string) => request<void>('/auth/password/forgot', {method: 'POST', anonymous: true, body: {email}}),
   ssoDiscover: (email: string) => request<{available: boolean; name?: string | null}>('/auth/sso/discover', {method: 'POST', anonymous: true, body: {email}}),
   logout: async () => {
+    await disconnectPush();
     const tokens = session.get();
     try { if (tokens) await request<void>('/auth/logout', {method: 'POST', body: {refreshToken: tokens.refreshToken}}); } catch { /* signed out here either way */ }
     await session.clear();
