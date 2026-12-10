@@ -386,13 +386,15 @@ export function PublishChecklistScreen({courseId, onBack, onFix, onPublished}: {
   const publish = async () => {
     if (!courseId) return;
     setBusy(true);
-    try { await instructorApi.publish(courseId); Alert.alert('Submitted', 'Your course is published or sent for review, depending on your account.', [{text: 'OK', onPress: onPublished}]); }
+    try { await instructorApi.publish(courseId); Alert.alert('Submitted', 'Your course has been submitted. Check its status in Courses; it appears in the public catalogue once publication is approved.', [{text: 'OK', onPress: onPublished}]); }
     catch (e) { Alert.alert('Could not publish', e instanceof Error ? e.message : 'Try again.'); }
     finally { setBusy(false); }
   };
   return <View style={styles.screen}>
-    <StackHeader title="Publish checklist" onBack={onBack} />
+    <StackHeader title="Review & submit" onBack={onBack} />
     {!data ? <Loading error={error} reload={reload} /> : <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <Text style={[font, styles.note]}>Complete each requirement below. Saving a lesson title does not attach its video or document. Submission sends your course for review; it does not immediately make it public.</Text>
+      <Pressable onPress={reload} accessibilityRole="button"><Text style={[font, styles.link]}>Refresh readiness checks</Text></Pressable>
       <View style={styles.readyCard}>
         <Text style={[font, styles.cardTitle]}>{data.ready} of {data.total} ready</Text>
         <View style={styles.readyBar}><ProgressBar value={(data.ready / Math.max(1, data.total)) * 100} fill={colors.blue700} track={colors.sand} height={6} /></View>
@@ -401,11 +403,11 @@ export function PublishChecklistScreen({courseId, onBack, onFix, onPublished}: {
         {check.ok
           ? <View style={[styles.mark, styles.markDone]}><Icon name="check" size={16} color={colors.white} strokeWidth={2.4} /></View>
           : <View style={[styles.mark, styles.markWarn]}><Text style={[font, styles.warnText]}>!</Text></View>}
-        <Text style={[font, styles.checkText]}>{check.label}</Text>
-        {!check.ok && check.fixTarget && <Pressable onPress={() => onFix(check.fixTarget as string)} hitSlop={10} accessibilityRole="button"><Text style={[font, styles.link]}>Fix</Text></Pressable>}
+        <View style={styles.flex}><Text style={[font, styles.checkText]}>{check.label}</Text><Text style={[font, styles.cardMeta]}>{check.ok ? 'Complete' : 'Needs attention — open this step, save your changes and refresh these checks.'}</Text></View>
+        {!check.ok && check.fixTarget && <Pressable onPress={() => onFix(check.fixTarget as string)} hitSlop={10} accessibilityRole="button"><Text style={[font, styles.link]}>Open step</Text></Pressable>}
       </View></Reveal>)}
     </ScrollView>}
-    <Footer label={busy ? 'Publishing…' : 'Publish course'} disabled={!data || !data.canPublish || busy} onPress={publish} />
+    <Footer label={busy ? 'Submitting…' : 'Submit for review'} disabled={!data || !data.canPublish || busy} onPress={publish} />
   </View>;
 }
 
